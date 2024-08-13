@@ -1,3 +1,71 @@
+# Kubernetes 探针类型
+
+在 Kubernetes 中，探针（Probe）用于检测容器的健康状态和就绪状态。主要有三种类型的探针：
+
+1. **Liveness Probe**（存活探针）
+2. **Readiness Probe**（就绪探针）
+3. **Startup Probe**（启动探针）
+
+## 1. Liveness Probe（存活探针）
+
+**Liveness Probe** 用于检测容器是否处于健康状态。如果探针失败，Kubernetes 会杀死容器并根据策略重启它。有助于修复由于应用程序内部错误导致的容器死锁或崩溃等问题。影响的是单个容器，如果检查失败，将杀死容器。
+
+### 示例配置：
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 1
+  failureThreshold: 3
+```
+
+## 2. Readiness Probe（就绪探针）
+
+**Readiness Probe** 用于检测容器是否已经准备好接受流量。如果探针失败，Kubernetes 会从服务的端点列表中移除该容器，直到探针成功。这通常用于在应用程序初始化完成之前阻止流量进入。影响的是整个pod，即如果pod中有多个容器，只要有一个容器的readiness探针诊断失败，那么整个pod都会处于unready状态。
+
+### 示例配置：
+
+```yaml
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 1
+  failureThreshold: 3
+  successThreshold: 1
+```
+
+## 3. Startup Probe（启动探针）
+
+**Startup Probe** 用于检测容器应用程序是否已成功启动。对于启动时间较长的应用程序，可以使用启动探针来替代存活探针和就绪探针。在启动探针完成之前，其他探针不会运行。
+
+### 示例配置：
+
+```yaml
+startupProbe:
+  httpGet:
+    path: /startup
+    port: 8080
+  initialDelaySeconds: 0
+  periodSeconds: 10
+  timeoutSeconds: 1
+  failureThreshold: 30
+```
+
+## 探针的配置参数
+
+- `initialDelaySeconds`：探针首次执行前的延迟时间。
+- `periodSeconds`：探针执行的间隔时间。
+- `timeoutSeconds`：探针的超时时间。
+- `failureThreshold`：探针失败的次数，如果超过这个次数，Kubernetes 将认为容器不健康。
+- `successThreshold`：探针成功的次数，如果超过这个次数，Kubernetes 将认为容器健康（主要用于 Readiness Probe）。
+
 
 # 探针检测方法
 
